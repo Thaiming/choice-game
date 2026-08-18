@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>어느 평범한 하루의 선택들</title>
+<style>
+  :root{
+    --bg:#f6f4ef;
+    --card:#ffffff;
+    --text:#20231f;
+    --muted:#70756d;
+    --line:#e7e2d8;
+    --accent:#5f7f68;
+    --accent-soft:#e7efe8;
+    --shadow:0 12px 34px rgba(31,38,32,.10);
+    --radius:24px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    background:
+      radial-gradient(circle at 10% 0%, rgba(126,158,133,.12), transparent 34%),
+      linear-gradient(180deg,#faf9f5 0%,var(--bg) 100%);
+    color:var(--text);
+  }
+  button{font:inherit}
+  .app{
+    width:min(760px,100%);
+    margin:0 auto;
+    min-height:100vh;
+    padding:20px 16px calc(28px + env(safe-area-inset-bottom));
+    display:flex;
+    flex-direction:column;
+  }
+  .top{
+    position:sticky;
+    top:0;
+    z-index:5;
+    padding:6px 0 14px;
+    backdrop-filter:blur(10px);
+    background:linear-gradient(180deg,rgba(246,244,239,.96),rgba(246,244,239,.78),rgba(246,244,239,0));
+  }
+  .topline{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:10px;
+  }
+  .brand{
+    font-weight:800;
+    letter-spacing:-.03em;
+    font-size:17px;
+  }
+  .counter{
+    font-size:13px;
+    color:var(--muted);
+    font-weight:700;
+  }
+  .progress{
+    height:8px;
+    background:#e9e6df;
+    border-radius:999px;
+    overflow:hidden;
+  }
+  .bar{
+    height:100%;
+    width:0;
+    background:var(--accent);
+    transition:width .25s ease;
+  }
+  .card{
+    margin:auto 0;
+    background:var(--card);
+    border:1px solid rgba(0,0,0,.04);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:28px 22px;
+  }
+  .eyebrow{
+    font-size:13px;
+    color:var(--accent);
+    font-weight:800;
+    margin-bottom:8px;
+  }
+  h1,h2{
+    margin:0;
+    letter-spacing:-.045em;
+  }
+  h1{
+    font-size:clamp(30px,8vw,48px);
+    line-height:1.05;
+  }
+  h2{
+    font-size:clamp(24px,6.2vw,34px);
+    line-height:1.22;
+    margin-bottom:14px;
+  }
+  .desc{
+    color:var(--muted);
+    line-height:1.7;
+    font-size:15px;
+    margin:16px 0 0;
+  }
+  .scene{
+    white-space:pre-line;
+    line-height:1.7;
+    font-size:16px;
+    color:#383d37;
+    margin:0 0 20px;
+  }
+  .choices{
+    display:grid;
+    gap:11px;
+  }
+  .choice{
+    width:100%;
+    text-align:left;
+    border:1px solid var(--line);
+    background:#fff;
+    border-radius:16px;
+    padding:15px 16px;
+    cursor:pointer;
+    transition:.16s ease;
+    line-height:1.5;
+    color:var(--text);
+  }
+  .choice:hover{transform:translateY(-1px); border-color:#cfd9d1}
+  .choice.selected{
+    border-color:var(--accent);
+    background:var(--accent-soft);
+    box-shadow:0 0 0 2px rgba(95,127,104,.10);
+  }
+  .letter{
+    display:inline-flex;
+    width:28px;
+    height:28px;
+    align-items:center;
+    justify-content:center;
+    margin-right:9px;
+    border-radius:50%;
+    background:#f1efe9;
+    font-size:13px;
+    font-weight:800;
+    vertical-align:top;
+  }
+  .selected .letter{
+    background:var(--accent);
+    color:white;
+  }
+  .nav{
+    margin-top:18px;
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .nav button,.primary{
+    border:0;
+    border-radius:14px;
+    padding:13px 17px;
+    cursor:pointer;
+    font-weight:800;
+  }
+  .back{background:#efede7;color:#555b54}
+  .next,.primary{background:var(--accent);color:white}
+  .next:disabled{opacity:.35;cursor:not-allowed}
+  .start{
+    margin-top:24px;
+    width:100%;
+    font-size:17px;
+    padding:16px;
+  }
+  .resultbox{
+    background:#f7f7f3;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:15px;
+    margin:18px 0;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:14px;
+    line-height:1.7;
+    word-break:break-word;
+  }
+  .actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .secondary{
+    background:#efede7;
+    color:#3c403b;
+    border:0;
+    border-radius:14px;
+    padding:13px 14px;
+    font-weight:800;
+    cursor:pointer;
+  }
+  .tiny{
+    margin-top:12px;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.5;
+  }
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:calc(24px + env(safe-area-inset-bottom));
+    transform:translateX(-50%) translateY(20px);
+    background:#242824;
+    color:#fff;
+    padding:11px 15px;
+    border-radius:999px;
+    opacity:0;
+    pointer-events:none;
+    transition:.2s ease;
+    font-size:13px;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (max-width:520px){
+    .card{padding:23px 17px;border-radius:20px}
+    .choice{padding:14px}
+    .actions{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top" id="top" hidden>
+    <div class="topline">
+      <div class="brand">🌿 어느 평범한 하루의 선택들</div>
+      <div class="counter" id="counter"></div>
+    </div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+  </div>
+
+  <main id="screen"></main>
+</div>
+<div class="toast" id="toast">복사했어요 📋</div>
+
+<script>
+const questions = [
+{
+title:"🍞 단골 빵집",
+scene:"자주 가는 작은 빵집이 있다.\n\n어느 날부터 주인이 당신을 알아보고, 줄이 길어도 몰래 인기 있는 빵을 하나씩 빼두기 시작한다.",
+choices:[
+"고맙게 받는다. 단골에게 이 정도 서비스는 괜찮다고 생각한다.",
+"처음에는 받겠지만 계속 그러면 조금 부담스러울 것 같다.",
+"다른 손님이 못 사는 상황이라면 빼두지 않아도 된다고 말한다.",
+"내가 부탁한 것도 아니므로 크게 신경 쓰지 않는다."
+]},
+{
+title:"🐈 골목의 고양이",
+scene:"집 근처에 사람들이 밥을 챙겨주는 길고양이가 있다.\n\n최근 주민 몇 명이 냄새와 소음 때문에 밥을 주지 말자고 한다.",
+choices:[
+"주민들 불편도 이해되니 밥 주는 장소를 옮길 방법을 찾아본다.",
+"규칙이 정해질 때까지 하던 대로 밥을 준다.",
+"주민들이 싫어한다면 그만두는 편이 낫다고 생각한다.",
+"내가 책임질 문제는 아니므로 관여하지 않는다."
+]},
+{
+title:"🍷 저녁 모임",
+scene:"처음 참석한 모임에서 가장 영향력이 큰 사람이 당신을 유난히 마음에 들어 한다.\n\n그 사람과 친해지면 재미있는 모임이나 좋은 사람들을 많이 소개받을 것 같다.\n\n그런데 그 사람이 특정 회원 한 명을 은근히 무시하는 것도 보인다.",
+choices:[
+"나와의 관계와 그 사람의 다른 인간관계는 별개라고 생각한다.",
+"일단 친하게 지내면서 어떤 사람인지 더 지켜본다.",
+"기회는 좋지만 너무 가까워지는 건 꺼려진다.",
+"무시당하는 사람에게 무슨 일이 있었는지 먼저 알아본다."
+]},
+{
+title:"🚆 마지막 기차",
+scene:"여행 중 마지막 기차표 한 장이 남았다.\n\n당신이 먼저 줄을 섰지만 뒤에 있는 사람이 오늘 반드시 집에 가야 한다며 매우 초조해한다.",
+choices:[
+"내가 먼저 왔으므로 표를 산다.",
+"무슨 사정인지 들어본다.",
+"정말 급한 사정이라면 양보할 수도 있다.",
+"둘 중 한 명이 다른 방법으로 갈 수 있는지 찾아본다."
+]},
+{
+title:"🎁 뜻밖의 선물",
+scene:"함께 프로젝트를 하는 사람이 당신에게 꽤 비싼 선물을 준다.\n\n규정 위반은 아니지만, 앞으로 그 사람의 부탁을 거절하기 조금 어려워질 것 같다.",
+choices:[
+"선물과 일은 별개니까 받는다.",
+"일단 받고 앞으로 공정하게 판단하면 된다고 생각한다.",
+"부담스러워서 정중하게 돌려준다.",
+"왜 주는 것인지 먼저 물어본다."
+]},
+{
+title:"🥘 여행지의 저녁",
+scene:"여섯 명이 여행을 갔다. 다섯 명은 유명한 식당에 가고 싶어 하고 당신만 다른 식당이 끌린다.",
+choices:[
+"음식 하나 때문에 따로 움직이기는 싫어서 같이 간다.",
+"다른 식당을 한 번 제안해보고 안 되면 따라간다.",
+"정말 먹고 싶다면 혼자라도 간다.",
+"어느 쪽이든 큰 차이가 없다고 생각한다."
+]},
+{
+title:"📱 단체 채팅방",
+scene:"친구들이 단체 채팅방에서 어떤 사람을 비난하고 있다.\n\n당신도 그 사람을 별로 좋아하지 않지만, 이야기 중 하나가 사실이 아니라는 걸 알고 있다.",
+choices:[
+"굳이 끼어들지 않는다.",
+"그 부분은 사실이 아니라고 말한다.",
+"개인적으로 친한 친구에게만 사실을 알려준다.",
+"그 사람을 좋아하지 않으므로 그냥 대화를 지켜본다."
+]},
+{
+title:"🏠 가족의 부탁",
+scene:"가족이 당신에게 중요한 부탁을 한다.\n\n해주려면 개인적으로 꽤 기대했던 일정을 포기해야 한다.",
+choices:[
+"가족에게 정말 중요한 일이라면 포기한다.",
+"다른 가족이나 다른 방법으로 해결할 수 있는지 먼저 찾아본다.",
+"이미 잡힌 내 일정도 중요하므로 거절할 수 있다.",
+"가족이 왜 나에게 부탁하는지에 따라 다르다."
+]},
+{
+title:"🎟️ 초대장",
+scene:"구하기 어려운 공연 티켓을 얻을 기회가 생겼다.\n\n행사 관계자가 '앞으로 우리 행사 SNS 게시물을 종종 공유해주면 표를 챙겨주겠다'고 한다.\n\n내용에 특별히 동의하거나 반대하지는 않는다.",
+choices:[
+"큰 부담이 아니므로 받아들인다.",
+"정확히 얼마나 자주 무엇을 공유해야 하는지 물어본다.",
+"대가를 받고 내 이름으로 홍보하는 기분이라 거절한다.",
+"공연을 정말 보고 싶다면 받아들일 수 있다."
+]},
+{
+title:"🌧️ 비 오는 밤",
+scene:"밤늦게 비가 많이 온다.\n\n별로 친하지 않은 지인이 연락해 차가 끊겼다며 40분 정도 차를 타고 데리러 와줄 수 있냐고 부탁한다.",
+choices:[
+"다른 방법이 정말 없다면 간다.",
+"택시나 다른 방법을 먼저 찾아준다.",
+"이 정도 부탁을 할 사이가 아니라면 거절한다.",
+"다음 날 내 일정에 지장이 없다면 간다."
+]},
+{
+title:"🧑‍🍳 오래된 식당",
+scene:"아르바이트를 시작했는데 이해하기 어려운 규칙이 하나 있다.\n\n오래 일한 사람들은 '원래 다 이렇게 한다'고 말한다.",
+choices:[
+"이유가 있겠거니 하고 따른다.",
+"왜 그런지 물어본다.",
+"일단 적응한 뒤 천천히 이유를 알아본다.",
+"비효율적이라고 확신하면 다른 방식을 제안한다."
+]},
+{
+title:"💰 예상 밖의 기회",
+scene:"친구가 꽤 수익성이 좋은 일을 소개해준다.\n\n불법도 아니고 누군가에게 명백한 피해를 주는 것도 아니지만, 개인적으로는 그 업계의 방식이 썩 마음에 들지 않는다.",
+choices:[
+"수익성이 충분하다면 해볼 수 있다.",
+"구체적으로 어떤 일을 하는지 확인하고 결정한다.",
+"마음에 들지 않는 방식으로 돈을 벌고 싶지는 않다.",
+"일과 개인적인 가치관은 어느 정도 분리할 수 있다고 생각한다."
+]},
+{
+title:"🪑 좋은 자리",
+scene:"행사장에 갔는데 아는 직원이 당신을 발견하고 원래보다 훨씬 좋은 좌석으로 안내해준다.\n\n대신 다른 누군가는 그 좌석을 받지 못하게 된다.",
+choices:[
+"직원이 알아서 해준 것이니 앉는다.",
+"원래 예약된 사람이 없는 자리라면 앉는다.",
+"원래 내 자리가 아니면 사양한다.",
+"누구에게 피해가 가는지 확인한 뒤 결정한다."
+]},
+{
+title:"🧳 친구의 여행",
+scene:"친한 친구가 가족 몰래 여행을 가려고 한다.\n\n당신에게 가족이 전화하면 '나랑 같이 있다'고 말해달라고 부탁한다.",
+choices:[
+"친한 친구라면 그 정도는 해줄 수 있다.",
+"왜 숨겨야 하는지부터 물어본다.",
+"거짓말은 해주지 않지만 여행 자체를 말리지는 않는다.",
+"다른 핑계를 찾는 걸 도와준다."
+]},
+{
+title:"🌱 동네 정원",
+scene:"동네 사람들이 빈 땅을 작은 정원으로 만들었다.\n\n공식적으로 허가받은 것은 아니지만 주민들이 오랫동안 잘 이용하고 있다.\n\n어느 날 관리기관에서 원상복구하라는 안내문을 붙였다.",
+choices:[
+"공식 결정이라면 정원을 정리해야 한다고 생각한다.",
+"왜 철거해야 하는지 이유부터 알아본다.",
+"주민들과 함께 유지할 방법을 찾아본다.",
+"내 땅이 아니므로 굳이 관여하지 않는다."
+]},
+{
+title:"🏆 팀 프로젝트",
+scene:"팀장이 당신의 아이디어를 자기 아이디어처럼 발표했다.\n\n프로젝트는 크게 성공했고, 지금 문제를 제기하면 팀 분위기가 상당히 어색해질 수 있다.",
+choices:[
+"성공했으니 이번에는 넘어간다.",
+"팀장에게 개인적으로 이야기한다.",
+"내 기여가 무엇이었는지 다른 사람들에게도 분명하게 알린다.",
+"다음 프로젝트에서 이런 일이 없도록 기록을 남긴다."
+]},
+{
+title:"☕ 새로운 단골",
+scene:"카페에서 우연히 유명하고 영향력 있는 사람과 친해졌다.\n\n그 사람은 당신에게 좋은 기회를 여러 번 소개해준다.\n\n하지만 주변에서는 그 사람이 힘없는 사람에게는 태도가 다르다는 이야기가 나온다.",
+choices:[
+"내가 직접 겪은 것이 아니므로 관계를 유지한다.",
+"실제로 그런지 조금 더 지켜본다.",
+"도움은 고맙지만 관계에 거리를 둔다.",
+"나에게 주는 기회와 그 사람의 인격은 별개의 문제라고 생각한다."
+]},
+{
+title:"📄 친구의 실수",
+scene:"친한 동료가 업무상 큰 실수를 했다.\n\n아직 아무도 모르지만 당신이 사실대로 말하면 동료는 상당한 불이익을 받을 수 있다.\n\n그대로 두면 나중에 회사가 약간의 손해를 볼 수도 있다.",
+choices:[
+"동료에게 스스로 바로잡으라고 한다.",
+"내가 모르는 일처럼 행동한다.",
+"함께 해결할 방법을 찾아본다.",
+"피해가 커질 가능성이 있다면 사실을 알린다."
+]},
+{
+title:"🥂 중요한 자리",
+scene:"별로 좋아하지 않는 사람이 당신의 경력에 상당히 중요한 사람들과 친하다.\n\n그 사람이 자신의 편이라는 인상을 주변에 보여주면 당신에게도 좋은 기회가 생길 가능성이 높다.",
+choices:[
+"개인적인 호감과 기회는 별개니까 관계를 활용한다.",
+"필요한 정도의 관계만 유지한다.",
+"내가 싫어하는 사람에게 의존해서 기회를 얻고 싶지는 않다.",
+"실제로 어떤 기회인지 보고 판단한다."
+]},
+{
+title:"🐕 공원의 강아지",
+scene:"공원에서 목줄이 풀린 강아지를 발견했다.\n\n주인은 보이지 않고 당신은 20분 뒤 중요한 약속이 있다.",
+choices:[
+"주변 사람에게 부탁하고 약속에 간다.",
+"주인이 나타날 때까지 기다린다.",
+"사진을 찍어 지역 커뮤니티에 올리고 약속에 간다.",
+"약속에 조금 늦더라도 주인을 찾을 방법을 알아본다."
+]},
+{
+title:"🗳️ 동호회의 결정",
+scene:"동호회 운영진이 새로운 규칙을 만들었다.\n\n당신에게는 오히려 약간 유리하지만 몇몇 신입 회원에게는 꽤 불리하다.",
+choices:[
+"나에게 유리하더라도 규칙이 공정한지는 따져본다.",
+"운영진이 결정한 일이니 따른다.",
+"신입 회원들이 직접 문제를 제기해야 한다고 생각한다.",
+"실제로 문제가 생기는지 조금 지켜본다."
+]},
+{
+title:"💼 예상하지 못한 승진",
+scene:"갑자기 좋은 직책을 제안받았다.\n\n그 자리는 높은 연봉과 권한이 있지만, 조직에서 별로 인기 없는 결정을 다른 사람들에게 설득해야 하는 역할도 포함한다.",
+choices:[
+"좋은 기회이므로 받아들인다.",
+"내가 동의하지 않는 결정까지 얼마나 옹호해야 하는지 확인한다.",
+"권한이 생기면 오히려 안에서 바꿀 수 있다고 생각한다.",
+"내 생각과 크게 충돌한다면 거절한다."
+]},
+{
+title:"🌙 새벽의 전화",
+scene:"친한 친구가 심각한 문제에 빠졌다며 지금 당장 와달라고 한다.\n\n가면 다음 날 중요한 면접이나 시험을 망칠 가능성이 높다.",
+choices:[
+"얼마나 심각한 상황인지 먼저 확인한다.",
+"정말 위급하다면 간다.",
+"다른 사람에게 도움을 요청하도록 한다.",
+"내 인생에도 중요한 일이므로 가지 않는다."
+]},
+{
+title:"🎨 작은 모임",
+scene:"친구들과 만든 작은 모임이 점점 유명해졌다.\n\n큰 기관에서 지원금을 주겠다고 하지만 앞으로 행사 내용 일부를 기관의 기준에 맞춰야 한다.",
+choices:[
+"규모를 키울 좋은 기회이므로 받는다.",
+"어느 정도까지 간섭하는지 협상해본다.",
+"모임의 성격이 달라질 정도라면 받지 않는다.",
+"지원금을 받은 뒤 가능한 범위에서 원래 방향을 유지한다."
+]},
+{
+title:"🏘️ 새로운 동네",
+scene:"새로운 동네로 이사했다.\n\n주민들 사이에는 오래된 관행이 하나 있는데 대부분 자연스럽게 따르고 있다.\n\n당신에게는 크게 불편하지 않지만 이유를 들어보니 썩 합리적이지 않다.",
+choices:[
+"크게 불편하지 않으면 굳이 바꿀 필요는 없다고 생각한다.",
+"왜 시작된 관행인지 더 알아본다.",
+"다른 주민들이 괜찮다면 나도 따른다.",
+"바꿀 수 있는 방법이 있다면 한번 이야기해본다."
+]},
+{
+title:"✈️ 낯선 도시",
+scene:"하루 동안 아무 일정 없이 낯선 도시에 있게 됐다.",
+choices:[
+"유명한 장소 몇 곳을 찾아본다.",
+"현지인이 추천하는 곳을 물어본다.",
+"계획 없이 걸어다녀본다.",
+"가장 효율적인 동선을 만들어 움직인다."
+]},
+{
+title:"🍰 마지막 한 조각",
+scene:"네 명이 함께 디저트를 먹고 있는데 마지막 한 조각이 남았다.\n\n아무도 먼저 손을 대지 않는다.",
+choices:[
+"먹고 싶으면 내가 먹는다.",
+"누가 먹을지 물어본다.",
+"다른 사람이 먹도록 둔다.",
+"네 등분하자고 한다."
+]},
+{
+title:"🔑 열쇠",
+scene:"친구가 장기간 집을 비우면서 비상시에 쓰라며 집 열쇠를 맡겼다.\n\n며칠 뒤 다른 친구가 그 집에 두고 온 자기 물건을 대신 가져다 달라고 한다.",
+choices:[
+"집주인에게 먼저 연락한다.",
+"물건의 주인이 확실하다면 가져다준다.",
+"열쇠를 받은 목적이 아니므로 거절한다.",
+"급한 물건인지 확인한 뒤 판단한다."
+]}
+];
+
+const answers = Array(questions.length).fill(null);
+let index = -1;
+
+const screen = document.getElementById("screen");
+const topEl = document.getElementById("top");
+const counter = document.getElementById("counter");
+const bar = document.getElementById("bar");
+const toast = document.getElementById("toast");
+
+function showToast(text="복사했어요 📋"){
+  toast.textContent = text;
+  toast.classList.add("show");
+  setTimeout(()=>toast.classList.remove("show"),1500);
+}
+
+function intro(){
+  topEl.hidden = true;
+  screen.innerHTML = `
+    <section class="card">
+      <div class="eyebrow">CHOICE GAME</div>
+      <h1>🌿 어느 평범한 하루의 선택들</h1>
+      <p class="desc">
+        정답은 없어요.<br>
+        가장 바람직해 보이는 답보다 <b>실제 나라면 할 것 같은 선택</b>을 골라주세요.<br><br>
+        총 28개의 짧은 상황이 나오고, 마지막에 답안 코드가 만들어집니다.
+      </p>
+      <button class="primary start" id="start">시작하기</button>
+      <div class="tiny">선택은 기기에만 저장되며 어디에도 전송되지 않습니다.</div>
+    </section>`;
+  document.getElementById("start").onclick = ()=>{ index=0; renderQuestion(); };
+}
+
+function renderQuestion(){
+  topEl.hidden = false;
+  const q = questions[index];
+  counter.textContent = `${index+1} / ${questions.length}`;
+  bar.style.width = `${((index+1)/questions.length)*100}%`;
+
+  screen.innerHTML = `
+    <section class="card">
+      <div class="eyebrow">QUESTION ${String(index+1).padStart(2,"0")}</div>
+      <h2>${q.title}</h2>
+      <div class="scene">${q.scene}</div>
+      <div class="choices">
+        ${q.choices.map((c,i)=>`
+          <button class="choice ${answers[index]===i ? "selected":""}" data-i="${i}">
+            <span class="letter">${"ABCD"[i]}</span>${c}
+          </button>
+        `).join("")}
+      </div>
+      <div class="nav">
+        <button class="back" id="back">${index===0 ? "처음으로" : "이전"}</button>
+        <button class="next" id="next" ${answers[index]===null ? "disabled":""}>
+          ${index===questions.length-1 ? "결과 보기" : "다음"}
+        </button>
+      </div>
+    </section>`;
+
+  document.querySelectorAll(".choice").forEach(btn=>{
+    btn.onclick = ()=>{
+      answers[index] = Number(btn.dataset.i);
+      renderQuestion();
+    };
+  });
+
+  document.getElementById("back").onclick = ()=>{
+    if(index===0){ index=-1; intro(); }
+    else { index--; renderQuestion(); }
+  };
+
+  document.getElementById("next").onclick = ()=>{
+    if(answers[index]===null) return;
+    if(index===questions.length-1) result();
+    else { index++; renderQuestion(); window.scrollTo({top:0,behavior:"smooth"}); }
+  };
+}
+
+function resultCode(){
+  return answers.map((a,i)=>`${i+1}${"ABCD"[a]}`).join(" ");
+}
+
+function result(){
+  topEl.hidden = true;
+  const code = resultCode();
+  screen.innerHTML = `
+    <section class="card">
+      <div class="eyebrow">COMPLETE</div>
+      <h1>선택 완료 🌿</h1>
+      <p class="desc">아래 답안 코드를 복사해서 보내면 됩니다.</p>
+      <div class="resultbox" id="resultbox">${code}</div>
+      <div class="actions">
+        <button class="primary" id="copy">답안 복사</button>
+        <button class="secondary" id="backResult">마지막 문항으로</button>
+        <button class="secondary" id="restart">처음부터 다시</button>
+        <button class="secondary" id="save">텍스트로 저장</button>
+      </div>
+      <div class="tiny">이 게임 안에는 별도의 성격 판정 결과를 넣지 않았습니다. 답안만 생성합니다.</div>
+    </section>`;
+
+  document.getElementById("copy").onclick = async ()=>{
+    try{
+      await navigator.clipboard.writeText(code);
+      showToast();
+    }catch(e){
+      const ta=document.createElement("textarea");
+      ta.value=code; document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); ta.remove(); showToast();
+    }
+  };
+  document.getElementById("backResult").onclick = ()=>{ index=questions.length-1; renderQuestion(); };
+  document.getElementById("restart").onclick = ()=>{
+    if(confirm("모든 선택을 지우고 처음부터 다시 할까요?")){
+      answers.fill(null); index=-1; intro();
+    }
+  };
+  document.getElementById("save").onclick = ()=>{
+    const blob=new Blob([code+"\n"],{type:"text/plain;charset=utf-8"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url; a.download="나의_선택_답안.txt"; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),500);
+  };
+}
+
+intro();
+</script>
+</body>
+</html>
